@@ -1,1 +1,2395 @@
-vnnnh
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CDL Memory Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #202065;
+      --navy-dark: #151548;
+      --navy-light: #31318a;
+      --navy-soft: #eef0fa;
+      --cream: #f8f7f4;
+      --white: #ffffff;
+      --text: #1c1f2e;
+      --muted: #5a607a;
+      --border: #dfe3ef;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --error: #b91c1c;
+      --error-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --radius: 14px;
+      --shadow: 0 8px 28px rgba(32, 32, 101, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 20px 14px 56px;
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* ================= HEADER & STATS ================= */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: var(--white);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .hero-brand h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .hero-brand p {
+      font-size: 0.92rem;
+      opacity: 0.88;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 11px;
+      padding: 8px 14px;
+      text-align: center;
+      min-width: 82px;
+    }
+
+    .stat-pill strong {
+      display: block;
+      font-size: 1.1rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .stat-pill span {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.86;
+    }
+
+    .reset-progress-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+
+    .reset-progress-btn:hover {
+      background: rgba(220, 38, 38, 0.85);
+      border-color: transparent;
+    }
+
+    /* ================= NAVIGATION TABS ================= */
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+
+    .nav-btn {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      padding: 11px 10px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .nav-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(32, 32, 101, 0.22);
+    }
+
+    .weak-count-dot {
+      background: #ef4444;
+      color: var(--white);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .weak-count-dot.visible {
+      display: inline-block;
+    }
+
+    /* ================= PANELS ================= */
+    .panel {
+      display: none;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .panel-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      background: var(--navy-soft);
+      color: var(--navy);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+
+    /* ================= IMAGE SYSTEM ================= */
+    .img-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px;
+      position: relative;
+    }
+
+    .vocab-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .img-fallback {
+      width: 100%;
+      height: 100%;
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #f5f6fb;
+      border: 1.5px dashed #b9c0db;
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      gap: 4px;
+    }
+
+    .img-fallback strong {
+      color: var(--navy);
+      font-size: 0.82rem;
+    }
+
+    .img-fallback code {
+      background: var(--white);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--error);
+      word-break: break-all;
+    }
+
+    /* ================= BUTTONS & FEEDBACK ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.16s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--navy-light);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: var(--white);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #166534;
+    }
+
+    .btn-danger {
+      background: var(--error);
+      color: var(--white);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #991b1b;
+    }
+
+    .btn-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: #fde68a;
+    }
+
+    .btn-warn:hover:not(:disabled) {
+      background: #fde68a;
+    }
+
+    .btn-audio {
+      background: var(--navy-soft);
+      color: var(--navy);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .btn-audio:hover {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .sub-tab {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sub-tab.active {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.success {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .feedback.error {
+      background: var(--error-bg);
+      color: var(--error);
+      border: 1px solid #fecaca;
+    }
+
+    .feedback.info {
+      background: var(--navy-soft);
+      color: var(--navy);
+      border: 1px solid #c7d2fe;
+    }
+
+    /* ================= 1. STEP-BY-STEP LEARNING ================= */
+    .learn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .learn-card {
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.16s, border-color 0.16s;
+    }
+
+    .learn-card:hover {
+      border-color: var(--navy);
+      transform: translateY(-2px);
+    }
+
+    .learn-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .step-pill {
+      background: var(--navy);
+      color: var(--white);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .learn-card .img-frame {
+      height: 185px;
+    }
+
+    .learn-sentence {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .learn-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    /* ================= 2. PICTURE RECALL FLASHCARDS ================= */
+    .recall-card {
+      max-width: 660px;
+      margin: 0 auto;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      background: #fafbfe;
+      text-align: center;
+    }
+
+    .recall-card .img-frame {
+      height: 280px;
+      margin: 14px auto 18px;
+      max-width: 520px;
+    }
+
+    .recall-prompt {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .recall-answer-box {
+      display: none;
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .recall-answer-box.visible {
+      display: block;
+    }
+
+    .recall-answer-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .recall-answer-box .btn-audio {
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--white);
+    }
+
+    .recall-answer-box .btn-audio:hover {
+      background: var(--white);
+      color: var(--navy);
+    }
+
+    /* ================= 3. SEQUENCE ORDERING ================= */
+    .seq-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .seq-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: grab;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .seq-item:active {
+      cursor: grabbing;
+    }
+
+    .seq-item.dragging {
+      opacity: 0.45;
+      border-color: var(--navy);
+    }
+
+    .seq-item.drag-over {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    .seq-item.correct {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .seq-item.wrong {
+      border-color: var(--error);
+      background: #fef2f2;
+    }
+
+    .seq-slot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--navy-soft);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .seq-item .img-frame {
+      width: 96px;
+      height: 68px;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .seq-text {
+      flex: 1;
+      font-size: 0.93rem;
+    }
+
+    .seq-arrows {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .seq-arrow-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      color: var(--navy);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .seq-arrow-btn:hover {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    /* ================= 4. MISSING WORDS ================= */
+    .mw-card {
+      max-width: 720px;
+      margin: 0 auto;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      background: #fafbfe;
+    }
+
+    .mw-top {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .mw-top .img-frame {
+      width: 210px;
+      height: 150px;
+      flex-shrink: 0;
+    }
+
+    .mw-sentence {
+      flex: 1;
+      min-width: 250px;
+      font-size: 1.08rem;
+      line-height: 2.1;
+      color: var(--text);
+    }
+
+    .mw-input {
+      display: inline-block;
+      border: none;
+      border-bottom: 2.5px solid var(--navy);
+      background: var(--white);
+      border-radius: 6px 6px 0 0;
+      padding: 3px 8px;
+      margin: 0 3px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--navy);
+      text-align: center;
+      outline: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .mw-input:focus {
+      background: var(--navy-soft);
+    }
+
+    .mw-input.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .mw-input.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    /* ================= 5. IMAGE & SENTENCE MATCHING ================= */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.35fr;
+      gap: 18px;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-col-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .match-card {
+      width: 100%;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      text-align: left;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 104px;
+    }
+
+    .match-card.img-card {
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .match-card.img-card .img-frame {
+      width: 100%;
+      height: 112px;
+      border: none;
+      padding: 2px;
+      background: transparent;
+    }
+
+    .match-card:hover:not(.matched) {
+      border-color: var(--navy);
+      background: #fafbfe;
+    }
+
+    .match-card.selected {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+      box-shadow: 0 0 0 2.5px rgba(32, 32, 101, 0.16);
+    }
+
+    .match-card.matched {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+      cursor: default;
+      opacity: 0.82;
+    }
+
+    .match-card.shake {
+      border-color: var(--error);
+      background: var(--error-bg);
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* ================= 6. SENTENCE BUILDER ================= */
+    .builder-header {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .builder-header .img-frame {
+      width: 175px;
+      height: 120px;
+      flex-shrink: 0;
+    }
+
+    .drop-zone {
+      min-height: 80px;
+      padding: 14px;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: #fafbfe;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .drop-zone.correct {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .drop-zone.wrong {
+      border-color: var(--error);
+      background: #fef2f2;
+    }
+
+    .drop-placeholder {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-style: italic;
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 16px;
+      background: var(--cream);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      min-height: 70px;
+    }
+
+    .word-chip {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .word-chip:hover:not(:disabled) {
+      border-color: var(--navy);
+      transform: translateY(-1px);
+    }
+
+    .word-chip.selected {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    .word-chip.used {
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    /* ================= 7. SPEED CHALLENGE ================= */
+    .speed-box {
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--navy);
+      transition: width 0.1s linear, background 0.2s;
+    }
+
+    .timer-fill.danger {
+      background: var(--error);
+    }
+
+    .speed-stage .img-frame {
+      height: 240px;
+      max-width: 460px;
+      margin: 0 auto 18px;
+    }
+
+    .speed-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .speed-opt {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+    }
+
+    .speed-opt:hover:not(:disabled) {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    .speed-opt.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .speed-opt.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    /* ================= 8. WEAK STEPS REVIEW ================= */
+    .weak-empty {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--cream);
+      border-radius: 14px;
+      border: 1.5px dashed var(--border);
+    }
+
+    .weak-empty h3 {
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .weak-empty p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 500px;
+      margin: 0 auto 16px;
+    }
+
+    .weak-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .weak-item {
+      border: 1.5px solid #fecaca;
+      background: #fffafb;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .weak-item .img-frame {
+      width: 78px;
+      height: 62px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .weak-item-info {
+      font-size: 0.84rem;
+      flex: 1;
+    }
+
+    .weak-tag {
+      display: inline-block;
+      background: var(--error-bg);
+      color: var(--error);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 820px) {
+      .nav-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .match-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .panel {
+        padding: 16px 12px;
+      }
+      .hero {
+        padding: 18px 16px;
+      }
+      .seq-item .img-frame {
+        width: 72px;
+        height: 54px;
+      }
+      .mw-top .img-frame {
+        width: 100%;
+        height: 170px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- HEADER & GLOBAL PROGRESS -->
+    <header class="hero">
+      <div class="hero-brand">
+        <h1>CDL Memory Trainer</h1>
+        <p>American CDL Air Brake Exam Procedures — Visual Recall &amp; Drill Suite</p>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-pill">
+          <strong id="stat-correct">0</strong>
+          <span>Correct</span>
+        </div>
+        <div class="stat-pill">
+          <strong id="stat-mistakes">0</strong>
+          <span>Mistakes</span>
+        </div>
+        <div class="stat-pill">
+          <strong id="stat-accuracy">0%</strong>
+          <span>Accuracy</span>
+        </div>
+        <div class="stat-pill">
+          <strong id="stat-weak">0</strong>
+          <span>Weak Steps</span>
+        </div>
+        <button type="button" class="reset-progress-btn" id="btn-reset-progress">Reset Progress</button>
+      </div>
+    </header>
+
+    <!-- 8 GAME TABS -->
+    <nav class="nav-grid" role="tablist">
+      <button type="button" class="nav-btn active" data-tab="learn">1. Step-by-Step</button>
+      <button type="button" class="nav-btn" data-tab="recall">2. Picture Recall</button>
+      <button type="button" class="nav-btn" data-tab="sequence">3. Sequence Order</button>
+      <button type="button" class="nav-btn" data-tab="missing">4. Missing Words</button>
+      <button type="button" class="nav-btn" data-tab="matching">5. Image Matching</button>
+      <button type="button" class="nav-btn" data-tab="builder">6. Sentence Builder</button>
+      <button type="button" class="nav-btn" data-tab="speed">7. Speed Challenge</button>
+      <button type="button" class="nav-btn" data-tab="weak">
+        8. Weak Steps
+        <span class="weak-count-dot" id="nav-weak-dot">0</span>
+      </button>
+    </nav>
+
+    <!-- 1. STEP-BY-STEP LEARNING -->
+    <section id="panel-learn" class="panel active">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Step-by-Step Learning</div>
+          <div class="panel-sub">Study all 14 exam procedures in chronological order with your uploaded images</div>
+        </div>
+        <span class="badge">14 Steps Total</span>
+      </div>
+      <div class="learn-grid" id="learn-grid"></div>
+    </section>
+
+    <!-- 2. PICTURE RECALL FLASHCARDS -->
+    <section id="panel-recall" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Picture Recall Flashcards</div>
+          <div class="panel-sub">Look at the image, say the exact English expression aloud, then reveal and grade yourself</div>
+        </div>
+        <span class="badge" id="recall-counter">Card 1 / 14</span>
+      </div>
+
+      <div class="recall-card">
+        <span class="step-pill" id="recall-step-badge">Step 1</span>
+        <div id="recall-img-slot"></div>
+        <p class="recall-prompt">Recall the exact CDL expression for this image before clicking Show Answer.</p>
+
+        <div class="controls" style="margin-top: 8px;">
+          <button type="button" class="btn btn-primary" id="recall-show-btn">Show Answer</button>
+        </div>
+
+        <div class="recall-answer-box" id="recall-answer-box">
+          <div class="recall-answer-text" id="recall-answer-text"></div>
+          <button type="button" class="btn btn-audio" id="recall-speak-btn">▶ Listen</button>
+        </div>
+
+        <div class="controls">
+          <button type="button" class="btn btn-success" id="recall-correct-btn">✓ Correct</button>
+          <button type="button" class="btn btn-danger" id="recall-incorrect-btn">✕ Incorrect</button>
+        </div>
+
+        <div class="feedback" id="recall-feedback"></div>
+
+        <div class="controls">
+          <button type="button" class="btn btn-outline" id="recall-prev-btn">← Previous</button>
+          <button type="button" class="btn btn-outline" id="recall-next-btn">Next →</button>
+          <button type="button" class="btn btn-warn" id="recall-shuffle-btn">Shuffle Deck</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SEQUENCE ORDERING -->
+    <section id="panel-sequence" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Sequence Ordering</div>
+          <div class="panel-sub">Drag and drop (or use ▲ ▼ buttons) to put the steps in exact chronological order</div>
+        </div>
+        <span class="badge" id="seq-badge">Part 1: 7 Steps</span>
+      </div>
+
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab active" data-seq-mode="part1">Part 1 (Steps 1–7)</button>
+        <button type="button" class="sub-tab" data-seq-mode="part2">Part 2 (Steps 8–14)</button>
+        <button type="button" class="sub-tab" data-seq-mode="all">Full Exam (Steps 1–14)</button>
+      </div>
+
+      <ul class="seq-list" id="seq-list"></ul>
+
+      <div class="feedback" id="seq-feedback"></div>
+
+      <div class="controls">
+        <button type="button" class="btn btn-primary" id="seq-check-btn">Check Order</button>
+        <button type="button" class="btn btn-warn" id="seq-reveal-btn">Show Correct Order</button>
+        <button type="button" class="btn btn-outline" id="seq-shuffle-btn">Shuffle</button>
+      </div>
+    </section>
+
+    <!-- 4. MISSING WORDS -->
+    <section id="panel-missing" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Missing Words</div>
+          <div class="panel-sub">Fill in the hidden key words, PSI numbers, and CDL expressions</div>
+        </div>
+        <span class="badge" id="mw-counter">Step 1 / 14</span>
+      </div>
+
+      <div class="mw-card">
+        <div class="mw-top">
+          <div id="mw-img-slot"></div>
+          <div class="mw-sentence" id="mw-sentence"></div>
+        </div>
+
+        <div class="feedback" id="mw-feedback"></div>
+
+        <div class="controls">
+          <button type="button" class="btn btn-primary" id="mw-check-btn">Check Answers</button>
+          <button type="button" class="btn btn-warn" id="mw-show-btn">Show Answer</button>
+          <button type="button" class="btn btn-outline" id="mw-prev-btn">← Previous</button>
+          <button type="button" class="btn btn-outline" id="mw-next-btn">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. IMAGE AND SENTENCE MATCHING -->
+    <section id="panel-matching" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Image and Sentence Matching</div>
+          <div class="panel-sub">Select an image on the left, then click its exact matching sentence on the right</div>
+        </div>
+        <span class="badge" id="match-badge">Matched: 0 / 7</span>
+      </div>
+
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab active" data-match-round="1">Round 1 (Steps 1–7)</button>
+        <button type="button" class="sub-tab" data-match-round="2">Round 2 (Steps 8–14)</button>
+      </div>
+
+      <div class="match-grid">
+        <div class="match-col">
+          <div class="match-col-title">Uploaded Images</div>
+          <div id="match-left" class="match-col"></div>
+        </div>
+        <div class="match-col">
+          <div class="match-col-title">Original Sentences</div>
+          <div id="match-right" class="match-col"></div>
+        </div>
+      </div>
+
+      <div class="feedback" id="match-feedback"></div>
+
+      <div class="controls">
+        <button type="button" class="btn btn-outline" id="match-reset-btn">Shuffle &amp; Reset Round</button>
+      </div>
+    </section>
+
+    <!-- 6. SENTENCE BUILDER -->
+    <section id="panel-builder" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Sentence Builder</div>
+          <div class="panel-sub">Reconstruct each CDL procedure from its shuffled words</div>
+        </div>
+        <span class="badge" id="builder-counter">Step 1 / 14</span>
+      </div>
+
+      <div class="builder-header">
+        <div id="builder-img-slot"></div>
+        <div style="flex:1; min-width:200px;">
+          <span class="step-pill" id="builder-step-pill">Step 1</span>
+          <p style="margin-top:8px; font-size:0.9rem; color:var(--muted);">
+            Click words in order to build the exact expression. Click any placed word to remove it.
+          </p>
+          <button type="button" class="btn btn-audio" id="builder-speak-btn" style="margin-top:10px;">▶ Audio Hint</button>
+        </div>
+      </div>
+
+      <div class="drop-zone" id="builder-drop-zone"></div>
+      <div class="word-bank" id="builder-word-bank"></div>
+
+      <div class="feedback" id="builder-feedback"></div>
+
+      <div class="controls">
+        <button type="button" class="btn btn-primary" id="builder-check-btn">Check Sentence</button>
+        <button type="button" class="btn btn-warn" id="builder-show-btn">Show Answer</button>
+        <button type="button" class="btn btn-outline" id="builder-clear-btn">Clear</button>
+        <button type="button" class="btn btn-outline" id="builder-prev-btn">← Previous</button>
+        <button type="button" class="btn btn-outline" id="builder-next-btn">Next →</button>
+      </div>
+    </section>
+
+    <!-- 7. SPEED CHALLENGE -->
+    <section id="panel-speed" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Speed Challenge</div>
+          <div class="panel-sub">Identify the exact expression for each image before the timer runs out</div>
+        </div>
+        <span class="badge" id="speed-badge">Ready</span>
+      </div>
+
+      <div class="speed-box">
+        <div id="speed-setup">
+          <p style="color:var(--muted); margin-bottom:14px;">Choose seconds per question and start a 14-step timed sprint:</p>
+          <div class="sub-tabs" style="justify-content:center;">
+            <button type="button" class="sub-tab" data-speed-sec="8">8s (Hard)</button>
+            <button type="button" class="sub-tab active" data-speed-sec="12">12s (Standard)</button>
+            <button type="button" class="sub-tab" data-speed-sec="18">18s (Relaxed)</button>
+          </div>
+          <button type="button" class="btn btn-primary" id="speed-start-btn" style="margin-top:8px; padding:12px 28px;">Start Speed Challenge</button>
+        </div>
+
+        <div id="speed-play" style="display:none;">
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:700; color:var(--navy); margin-bottom:6px;">
+            <span id="speed-q-num">Question 1 / 14</span>
+            <span id="speed-timer-text">12.0s</span>
+            <span id="speed-score-text">Score: 0</span>
+          </div>
+          <div class="timer-track"><div class="timer-fill" id="speed-timer-fill"></div></div>
+          <div class="speed-stage">
+            <div id="speed-img-slot"></div>
+            <div class="speed-options" id="speed-options"></div>
+          </div>
+          <div class="feedback" id="speed-feedback"></div>
+          <div class="controls">
+            <button type="button" class="btn btn-outline" id="speed-quit-btn">End Challenge</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. WEAK STEPS REVIEW -->
+    <section id="panel-weak" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Weak Steps Review</div>
+          <div class="panel-sub">Automatically repeats steps you miss across any game until you master them</div>
+        </div>
+        <span class="badge" id="weak-badge">0 Weak Steps</span>
+      </div>
+
+      <div id="weak-content"></div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CENTRALIZED STEP & IMAGE DATA
+    // Primary path uses: <img src="image/image1.png" class="vocab-image" alt="...">
+    // Smart auto-fallback also checks image/1.png, 1.png, image1.png, images/1.png, etc.
+    // =========================================================================
+    const STEPS = [
+      {
+        id: 1,
+        sentence: "Fasten seat belt.",
+        image: "image/image1.png",
+        alt: "Fasten seat belt",
+        template: "Fasten {{seat belt}}."
+      },
+      {
+        id: 2,
+        sentence: "Install wheel chocks.",
+        image: "image/image2.png",
+        alt: "Install wheel chocks",
+        template: "Install {{wheel chocks}}."
+      },
+      {
+        id: 3,
+        sentence: "Release air pressure.",
+        image: "image/image3.png",
+        alt: "Release air pressure",
+        template: "{{Release}} air {{pressure}}."
+      },
+      {
+        id: 4,
+        sentence: "Air pressure is released.",
+        image: "image/image4.png",
+        alt: "Air pressure is released",
+        template: "Air {{pressure}} is {{released}}."
+      },
+      {
+        id: 5,
+        sentence: "Safely start the engine.",
+        image: "image/image5.png",
+        alt: "Safely start the engine",
+        template: "{{Safely}} start the {{engine}}."
+      },
+      {
+        id: 6,
+        sentence: "Build air pressure to 120–140 PSI until the governor cuts off.",
+        image: "image/image6.png",
+        alt: "Build air pressure to 120-140 PSI until the governor cuts off",
+        template: "Build air pressure to {{120–140}} PSI until the {{governor}} cuts {{off}}."
+      },
+      {
+        id: 7,
+        sentence: 'Turn off the truck and put the key in the "on" position.',
+        image: "image/image7.png",
+        alt: "Turn off the truck and put the key in the on position",
+        template: 'Turn {{off}} the truck and put the {{key}} in the "{{on}}" position.'
+      },
+      {
+        id: 8,
+        sentence: "Push both brake buttons in.",
+        image: "image/image8.png",
+        alt: "Push both brake buttons in",
+        template: "Push {{both}} brake {{buttons}} {{in}}."
+      },
+      {
+        id: 9,
+        sentence: "Press and hold the brake pedal for one minute. It should not drop more than 4 PSI.",
+        image: "image/image9.png",
+        alt: "Press and hold the brake pedal for one minute, drop no more than 4 PSI",
+        template: "Press and {{hold}} the brake pedal for {{one minute}}. It should not drop more than {{4}} PSI."
+      },
+      {
+        id: 10,
+        sentence: "Sir, may I use the timer, please?",
+        image: "image/image10.png",
+        alt: "Sir, may I use the timer, please?",
+        template: "Sir, may I use the {{timer}}, {{please}}?"
+      },
+      {
+        id: 11,
+        sentence: "One minute is over. It did not drop more than 4 PSI.",
+        image: "image/image11.png",
+        alt: "One minute is over, did not drop more than 4 PSI",
+        template: "{{One minute}} is over. It did not drop more than {{4}} PSI."
+      },
+      {
+        id: 12,
+        sentence: "Start pumping the brake pedal. Before 55 PSI, the low air warning buzzer comes on, and between 20 and 45 PSI, the brake buttons pop out.",
+        image: "image/image12.png",
+        alt: "Pump brake pedal, buzzer before 55 PSI, brake buttons pop out between 20 and 45 PSI",
+        template: "Start {{pumping}} the brake pedal. Before {{55}} PSI, the low air warning {{buzzer}} comes on, and between {{20}} and {{45}} PSI, the brake buttons {{pop out}}."
+      },
+      {
+        id: 13,
+        sentence: "Turn off the truck and safely start the engine.",
+        image: "image/image13.png",
+        alt: "Turn off the truck and safely start the engine",
+        template: "Turn {{off}} the truck and {{safely}} start the {{engine}}."
+      },
+      {
+        id: 14,
+        sentence: "Build air pressure to 120–140 PSI until the governor cuts off, and before 55 PSI the buzzer is off.",
+        image: "image/image14.png",
+        alt: "Build air pressure to 120-140 PSI until governor cuts off and before 55 PSI buzzer is off",
+        template: "Build air pressure to {{120–140}} PSI until the {{governor}} cuts off, and before {{55}} PSI the {{buzzer}} is {{off}}."
+      }
+    ];
+
+    // =========================================================================
+    // SMART IMAGE PATH RESOLVER (AUTO-DETECTS YOUR UPLOADED 1–14 PNG FILES)
+    // =========================================================================
+    function getCandidatePaths(step) {
+      const n = step.id;
+      return [
+        step.image,               // 1. image/image1.png
+        `image/${n}.png`,         // 2. image/1.png
+        `${n}.png`,               // 3. 1.png (next to index.html)
+        `image${n}.png`,          // 4. image1.png (next to index.html)
+        `images/image${n}.png`,   // 5. images/image1.png
+        `images/${n}.png`,        // 6. images/1.png
+        `image/Image${n}.png`,    // 7. image/Image1.png
+        `Image${n}.png`,          // 8. Image1.png
+        `image/image${n}.PNG`,    // 9. image/image1.PNG
+        `image/${n}.PNG`,         // 10. image/1.PNG
+        `${n}.PNG`,               // 11. 1.PNG
+        `image${n}.PNG`           // 12. image1.PNG
+      ];
+    }
+
+    function renderStepImageHTML(step) {
+      return `
+        <div class="img-frame">
+          <img
+            src="${escapeHtml(step.image)}"
+            class="vocab-image"
+            alt="${escapeHtml(step.alt)}"
+            data-try-idx="0"
+            onerror="handleImgError(this, ${step.id})"
+          />
+        </div>
+      `;
+    }
+
+    window.handleImgError = function(imgEl, stepId) {
+      const step = STEPS.find(s => s.id === stepId);
+      if (!step) return;
+
+      const candidates = getCandidatePaths(step);
+      const nextIdx = Number(imgEl.dataset.tryIdx || 0) + 1;
+
+      if (nextIdx < candidates.length) {
+        imgEl.dataset.tryIdx = String(nextIdx);
+        imgEl.src = candidates[nextIdx];
+        return;
+      }
+
+      // All candidates failed -> show clean fallback with expected path
+      const parent = imgEl.parentElement;
+      if (!parent) return;
+      imgEl.style.display = "none";
+      if (parent.querySelector(".img-fallback")) return;
+
+      const fb = document.createElement("div");
+      fb.className = "img-fallback";
+      fb.innerHTML = `
+        <strong>Image Not Found (Step ${step.id})</strong>
+        <span>Upload as:</span>
+        <code>${escapeHtml(step.image)}</code>
+        <span>or <code>image/${step.id}.png</code> / <code>${step.id}.png</code></span>
+      `;
+      parent.appendChild(fb);
+    };
+
+    // =========================================================================
+    // PROGRESS & LOCALSTORAGE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = "cdl_memory_trainer_progress_v1";
+
+    function createEmptyProgress() {
+      const stepsMap = {};
+      STEPS.forEach(s => {
+        stepsMap[s.id] = { correct: 0, mistakes: 0, weakScore: 0 };
+      });
+      return { totalCorrect: 0, totalMistakes: 0, steps: stepsMap };
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createEmptyProgress();
+        const parsed = JSON.parse(raw);
+        const fresh = createEmptyProgress();
+        fresh.totalCorrect = Number(parsed.totalCorrect) || 0;
+        fresh.totalMistakes = Number(parsed.totalMistakes) || 0;
+        if (parsed.steps) {
+          STEPS.forEach(s => {
+            if (parsed.steps[s.id]) {
+              fresh.steps[s.id] = {
+                correct: Number(parsed.steps[s.id].correct) || 0,
+                mistakes: Number(parsed.steps[s.id].mistakes) || 0,
+                weakScore: Number(parsed.steps[s.id].weakScore) || 0
+              };
+            }
+          });
+        }
+        return fresh;
+      } catch (e) {
+        return createEmptyProgress();
+      }
+    }
+
+    let progress = loadProgress();
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+      updateGlobalStatsUI();
+    }
+
+    function recordResult(stepId, isCorrect) {
+      const entry = progress.steps[stepId];
+      if (!entry) return;
+      if (isCorrect) {
+        progress.totalCorrect++;
+        entry.correct++;
+        if (entry.weakScore > 0) entry.weakScore--;
+      } else {
+        progress.totalMistakes++;
+        entry.mistakes++;
+        entry.weakScore = Math.min(entry.weakScore + 2, 10);
+      }
+      saveProgress();
+    }
+
+    function getWeakSteps() {
+      return STEPS
+        .filter(s => progress.steps[s.id].weakScore > 0)
+        .sort((a, b) => progress.steps[b.id].weakScore - progress.steps[a.id].weakScore);
+    }
+
+    function updateGlobalStatsUI() {
+      const total = progress.totalCorrect + progress.totalMistakes;
+      const acc = total === 0 ? 0 : Math.round((progress.totalCorrect / total) * 100);
+      const weakCount = getWeakSteps().length;
+
+      document.getElementById("stat-correct").textContent = progress.totalCorrect;
+      document.getElementById("stat-mistakes").textContent = progress.totalMistakes;
+      document.getElementById("stat-accuracy").textContent = acc + "%";
+      document.getElementById("stat-weak").textContent = weakCount;
+
+      const dot = document.getElementById("nav-weak-dot");
+      dot.textContent = weakCount;
+      dot.classList.toggle("visible", weakCount > 0);
+    }
+
+    document.getElementById("btn-reset-progress").addEventListener("click", () => {
+      if (!confirm("Reset all saved scores, mistakes, and weak steps?")) return;
+      progress = createEmptyProgress();
+      saveProgress();
+      renderLearnGrid();
+      renderWeakReview();
+    });
+
+    // =========================================================================
+    // SHARED HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.94;
+      window.speechSynthesis.speak(u);
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION
+    // =========================================================================
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopSpeedTimer();
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById("panel-" + tab).classList.add("active");
+
+        if (tab === "learn") renderLearnGrid();
+        if (tab === "weak") renderWeakReview();
+      });
+    });
+
+    // =========================================================================
+    // 1. STEP-BY-STEP LEARNING
+    // =========================================================================
+    function renderLearnGrid() {
+      const grid = document.getElementById("learn-grid");
+      grid.innerHTML = "";
+      STEPS.forEach(step => {
+        const st = progress.steps[step.id];
+        const card = document.createElement("article");
+        card.className = "learn-card";
+        card.innerHTML = `
+          <div class="learn-card-top">
+            <span class="step-pill">Step ${step.id}</span>
+            <button type="button" class="btn btn-audio" data-speak-id="${step.id}">▶ Listen</button>
+          </div>
+          ${renderStepImageHTML(step)}
+          <p class="learn-sentence">${escapeHtml(step.sentence)}</p>
+          <div class="learn-meta">
+            <span>✓ ${st.correct} &nbsp; ✕ ${st.mistakes}</span>
+            <span>${st.weakScore > 0 ? "Needs review" : "On track"}</span>
+          </div>
+        `;
+        card.querySelector("[data-speak-id]").addEventListener("click", () => speakText(step.sentence));
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 2. PICTURE RECALL FLASHCARDS
+    // =========================================================================
+    let recallDeck = [...STEPS];
+    let recallIdx = 0;
+
+    function renderRecallCard() {
+      const step = recallDeck[recallIdx];
+      document.getElementById("recall-counter").textContent = `Card ${recallIdx + 1} / ${recallDeck.length}`;
+      document.getElementById("recall-step-badge").textContent = `Step ${step.id}`;
+      document.getElementById("recall-img-slot").innerHTML = renderStepImageHTML(step);
+      document.getElementById("recall-answer-text").textContent = step.sentence;
+      document.getElementById("recall-answer-box").classList.remove("visible");
+
+      const fb = document.getElementById("recall-feedback");
+      fb.className = "feedback";
+      fb.textContent = "";
+    }
+
+    document.getElementById("recall-show-btn").addEventListener("click", () => {
+      document.getElementById("recall-answer-box").classList.add("visible");
+    });
+
+    document.getElementById("recall-speak-btn").addEventListener("click", () => {
+      speakText(recallDeck[recallIdx].sentence);
+    });
+
+    document.getElementById("recall-correct-btn").addEventListener("click", () => {
+      const step = recallDeck[recallIdx];
+      recordResult(step.id, true);
+      const fb = document.getElementById("recall-feedback");
+      fb.className = "feedback success show";
+      fb.textContent = `Marked Step ${step.id} as Correct! Moving to next card...`;
+      setTimeout(() => {
+        recallIdx = (recallIdx + 1) % recallDeck.length;
+        renderRecallCard();
+      }, 650);
+    });
+
+    document.getElementById("recall-incorrect-btn").addEventListener("click", () => {
+      const step = recallDeck[recallIdx];
+      recordResult(step.id, false);
+      document.getElementById("recall-answer-box").classList.add("visible");
+      const fb = document.getElementById("recall-feedback");
+      fb.className = "feedback error show";
+      fb.textContent = `Step ${step.id} added to Weak Steps Review. Study the sentence above, then click Next.`;
+    });
+
+    document.getElementById("recall-prev-btn").addEventListener("click", () => {
+      recallIdx = (recallIdx - 1 + recallDeck.length) % recallDeck.length;
+      renderRecallCard();
+    });
+
+    document.getElementById("recall-next-btn").addEventListener("click", () => {
+      recallIdx = (recallIdx + 1) % recallDeck.length;
+      renderRecallCard();
+    });
+
+    document.getElementById("recall-shuffle-btn").addEventListener("click", () => {
+      recallDeck = shuffleArray(STEPS);
+      recallIdx = 0;
+      renderRecallCard();
+    });
+
+    // =========================================================================
+    // 3. SEQUENCE ORDERING (DRAG & DROP + ARROWS)
+    // =========================================================================
+    let seqMode = "part1";
+    let seqOrder = [];
+    let seqDragIndex = null;
+
+    function getSeqSubset() {
+      if (seqMode === "part1") return STEPS.slice(0, 7);
+      if (seqMode === "part2") return STEPS.slice(7, 14);
+      return [...STEPS];
+    }
+
+    function initSequence(doShuffle = true) {
+      const subset = getSeqSubset();
+      seqOrder = doShuffle ? shuffleArray(subset) : [...subset];
+      const label = seqMode === "part1" ? "Part 1: Steps 1–7" : seqMode === "part2" ? "Part 2: Steps 8–14" : "Full Exam: Steps 1–14";
+      document.getElementById("seq-badge").textContent = label;
+      const fb = document.getElementById("seq-feedback");
+      fb.className = "feedback";
+      fb.textContent = "";
+      renderSequence(false);
+    }
+
+    function renderSequence(checked = false) {
+      const list = document.getElementById("seq-list");
+      const expected = getSeqSubset();
+      list.innerHTML = "";
+
+      seqOrder.forEach((step, idx) => {
+        const li = document.createElement("li");
+        li.className = "seq-item";
+        li.draggable = true;
+
+        if (checked) {
+          li.classList.add(step.id === expected[idx].id ? "correct" : "wrong");
+        }
+
+        const slotNum = seqMode === "part2" ? idx + 8 : idx + 1;
+        li.innerHTML = `
+          <span class="seq-slot">${slotNum}</span>
+          ${renderStepImageHTML(step)}
+          <span class="seq-text">${escapeHtml(step.sentence)}</span>
+          <div class="seq-arrows">
+            <button type="button" class="seq-arrow-btn" data-dir="up" aria-label="Move up">▲</button>
+            <button type="button" class="seq-arrow-btn" data-dir="down" aria-label="Move down">▼</button>
+          </div>
+        `;
+
+        li.querySelector('[data-dir="up"]').addEventListener("click", () => moveSeq(idx, idx - 1));
+        li.querySelector('[data-dir="down"]').addEventListener("click", () => moveSeq(idx, idx + 1));
+
+        li.addEventListener("dragstart", () => {
+          seqDragIndex = idx;
+          li.classList.add("dragging");
+        });
+        li.addEventListener("dragend", () => {
+          li.classList.remove("dragging");
+          document.querySelectorAll(".seq-item").forEach(el => el.classList.remove("drag-over"));
+        });
+        li.addEventListener("dragover", e => {
+          e.preventDefault();
+          li.classList.add("drag-over");
+        });
+        li.addEventListener("dragleave", () => li.classList.remove("drag-over"));
+        li.addEventListener("drop", e => {
+          e.preventDefault();
+          li.classList.remove("drag-over");
+          if (seqDragIndex !== null && seqDragIndex !== idx) {
+            const [moved] = seqOrder.splice(seqDragIndex, 1);
+            seqOrder.splice(idx, 0, moved);
+            document.getElementById("seq-feedback").className = "feedback";
+            renderSequence(false);
+          }
+        });
+
+        list.appendChild(li);
+      });
+    }
+
+    function moveSeq(from, to) {
+      if (to < 0 || to >= seqOrder.length) return;
+      [seqOrder[from], seqOrder[to]] = [seqOrder[to], seqOrder[from]];
+      document.getElementById("seq-feedback").className = "feedback";
+      renderSequence(false);
+    }
+
+    document.querySelectorAll("[data-seq-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-seq-mode]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        seqMode = btn.dataset.seqMode;
+        initSequence(true);
+      });
+    });
+
+    document.getElementById("seq-check-btn").addEventListener("click", () => {
+      const expected = getSeqSubset();
+      let right = 0;
+      seqOrder.forEach((step, idx) => {
+        const ok = step.id === expected[idx].id;
+        if (ok) right++;
+        recordResult(expected[idx].id, ok);
+      });
+      renderSequence(true);
+      const fb = document.getElementById("seq-feedback");
+      if (right === expected.length) {
+        fb.className = "feedback success show";
+        fb.textContent = `Perfect! All ${expected.length} steps are in the exact chronological order.`;
+      } else {
+        fb.className = "feedback error show";
+        fb.textContent = `${right} of ${expected.length} steps are in the right position. Misplaced steps were logged for review.`;
+      }
+    });
+
+    document.getElementById("seq-reveal-btn").addEventListener("click", () => {
+      initSequence(false);
+      renderSequence(true);
+      const fb = document.getElementById("seq-feedback");
+      fb.className = "feedback info show";
+      fb.textContent = "Showing the correct chronological order.";
+    });
+
+    document.getElementById("seq-shuffle-btn").addEventListener("click", () => initSequence(true));
+
+    // =========================================================================
+    // 4. MISSING WORDS
+    // =========================================================================
+    let mwIdx = 0;
+    let mwExpectedAnswers = [];
+
+    function normalizeBlank(val) {
+      return val
+        .trim()
+        .toLowerCase()
+        .replace(/[–—]/g, "-")
+        .replace(/\s+/g, " ");
+    }
+
+    function renderMissingWords() {
+      const step = STEPS[mwIdx];
+      document.getElementById("mw-counter").textContent = `Step ${step.id} / ${STEPS.length}`;
+      document.getElementById("mw-img-slot").innerHTML = renderStepImageHTML(step);
+
+      const container = document.getElementById("mw-sentence");
+      container.innerHTML = "";
+      mwExpectedAnswers = [];
+
+      const parts = step.template.split(/(\{\{.*?\}\})/g);
+      parts.forEach(part => {
+        const match = part.match(/^\{\{(.*?)\}\}$/);
+        if (match) {
+          const answer = match[1];
+          const inputIdx = mwExpectedAnswers.length;
+          mwExpectedAnswers.push(answer);
+
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "mw-input";
+          inp.dataset.blankIdx = inputIdx;
+          inp.size = Math.max(answer.length + 2, 6);
+          inp.autocomplete = "off";
+          inp.placeholder = "___";
+          inp.addEventListener("keydown", e => {
+            if (e.key === "Enter") document.getElementById("mw-check-btn").click();
+          });
+          container.appendChild(inp);
+        } else {
+          container.appendChild(document.createTextNode(part));
+        }
+      });
+
+      const fb = document.getElementById("mw-feedback");
+      fb.className = "feedback";
+      fb.textContent = "";
+    }
+
+    document.getElementById("mw-check-btn").addEventListener("click", () => {
+      const step = STEPS[mwIdx];
+      const inputs = Array.from(document.querySelectorAll("#mw-sentence .mw-input"));
+      let allCorrect = true;
+
+      inputs.forEach((inp, i) => {
+        const isMatch = normalizeBlank(inp.value) === normalizeBlank(mwExpectedAnswers[i]);
+        inp.classList.remove("correct", "wrong");
+        inp.classList.add(isMatch ? "correct" : "wrong");
+        if (!isMatch) allCorrect = false;
+      });
+
+      recordResult(step.id, allCorrect);
+      const fb = document.getElementById("mw-feedback");
+      if (allCorrect) {
+        fb.className = "feedback success show";
+        fb.textContent = "All missing words are correct!";
+      } else {
+        fb.className = "feedback error show";
+        fb.textContent = "Some blanks need fixing. Check the highlighted boxes or click Show Answer.";
+      }
+    });
+
+    document.getElementById("mw-show-btn").addEventListener("click", () => {
+      const step = STEPS[mwIdx];
+      const inputs = Array.from(document.querySelectorAll("#mw-sentence .mw-input"));
+      inputs.forEach((inp, i) => {
+        inp.value = mwExpectedAnswers[i];
+        inp.classList.remove("wrong");
+        inp.classList.add("correct");
+      });
+      const fb = document.getElementById("mw-feedback");
+      fb.className = "feedback info show";
+      fb.textContent = `Full sentence: ${step.sentence}`;
+    });
+
+    document.getElementById("mw-prev-btn").addEventListener("click", () => {
+      mwIdx = (mwIdx - 1 + STEPS.length) % STEPS.length;
+      renderMissingWords();
+    });
+
+    document.getElementById("mw-next-btn").addEventListener("click", () => {
+      mwIdx = (mwIdx + 1) % STEPS.length;
+      renderMissingWords();
+    });
+
+    // =========================================================================
+    // 5. IMAGE AND SENTENCE MATCHING
+    // =========================================================================
+    let matchRound = 1;
+    let matchLeftSelected = null;
+    let matchRightSelected = null;
+    let matchSolved = new Set();
+
+    function initMatching() {
+      const subset = matchRound === 1 ? STEPS.slice(0, 7) : STEPS.slice(7, 14);
+      matchLeftSelected = null;
+      matchRightSelected = null;
+      matchSolved = new Set();
+
+      document.getElementById("match-badge").textContent = `Matched: 0 / ${subset.length}`;
+      const fb = document.getElementById("match-feedback");
+      fb.className = "feedback";
+      fb.textContent = "";
+
+      const leftEl = document.getElementById("match-left");
+      const rightEl = document.getElementById("match-right");
+      leftEl.innerHTML = "";
+      rightEl.innerHTML = "";
+
+      shuffleArray(subset).forEach(step => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "match-card img-card";
+        btn.dataset.id = step.id;
+        btn.innerHTML = renderStepImageHTML(step);
+        btn.addEventListener("click", () => handleMatchSelect("left", step.id, btn, subset.length));
+        leftEl.appendChild(btn);
+      });
+
+      shuffleArray(subset).forEach(step => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "match-card";
+        btn.dataset.id = step.id;
+        btn.textContent = step.sentence;
+        btn.addEventListener("click", () => handleMatchSelect("right", step.id, btn, subset.length));
+        rightEl.appendChild(btn);
+      });
+    }
+
+    function handleMatchSelect(side, id, cardEl, total) {
+      if (matchSolved.has(id)) return;
+
+      if (side === "left") {
+        document.querySelectorAll("#match-left .match-card").forEach(c => c.classList.remove("selected"));
+        cardEl.classList.add("selected");
+        matchLeftSelected = id;
+      } else {
+        document.querySelectorAll("#match-right .match-card").forEach(c => c.classList.remove("selected"));
+        cardEl.classList.add("selected");
+        matchRightSelected = id;
+      }
+
+      if (matchLeftSelected !== null && matchRightSelected !== null) {
+        const leftCard = document.querySelector(`#match-left .match-card[data-id="${matchLeftSelected}"]`);
+        const rightCard = document.querySelector(`#match-right .match-card[data-id="${matchRightSelected}"]`);
+
+        if (matchLeftSelected === matchRightSelected) {
+          matchSolved.add(matchLeftSelected);
+          recordResult(matchLeftSelected, true);
+          leftCard.classList.remove("selected");
+          rightCard.classList.remove("selected");
+          leftCard.classList.add("matched");
+          rightCard.classList.add("matched");
+
+          document.getElementById("match-badge").textContent = `Matched: ${matchSolved.size} / ${total}`;
+          if (matchSolved.size === total) {
+            const fb = document.getElementById("match-feedback");
+            fb.className = "feedback success show";
+            fb.textContent = `Round ${matchRound} complete! All ${total} images matched correctly.`;
+          }
+        } else {
+          recordResult(matchLeftSelected, false);
+          leftCard.classList.add("shake");
+          rightCard.classList.add("shake");
+          setTimeout(() => {
+            leftCard.classList.remove("shake", "selected");
+            rightCard.classList.remove("shake", "selected");
+          }, 420);
+        }
+
+        matchLeftSelected = null;
+        matchRightSelected = null;
+      }
+    }
+
+    document.querySelectorAll("[data-match-round]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-match-round]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        matchRound = Number(btn.dataset.matchRound);
+        initMatching();
+      });
+    });
+
+    document.getElementById("match-reset-btn").addEventListener("click", initMatching);
+
+    // =========================================================================
+    // 6. SENTENCE BUILDER
+    // =========================================================================
+    let builderIdx = 0;
+    let builderTokens = [];
+    let builderSelected = [];
+
+    function loadBuilder() {
+      const step = STEPS[builderIdx];
+      document.getElementById("builder-counter").textContent = `Step ${step.id} / ${STEPS.length}`;
+      document.getElementById("builder-step-pill").textContent = `Step ${step.id}`;
+      document.getElementById("builder-img-slot").innerHTML = renderStepImageHTML(step);
+
+      const words = step.sentence.split(" ");
+      builderTokens = shuffleArray(words.map((w, i) => ({ uid: i, text: w })));
+      builderSelected = [];
+
+      const dz = document.getElementById("builder-drop-zone");
+      dz.className = "drop-zone";
+      const fb = document.getElementById("builder-feedback");
+      fb.className = "feedback";
+      fb.textContent = "";
+
+      renderBuilderBoards();
+    }
+
+    function renderBuilderBoards() {
+      const dz = document.getElementById("builder-drop-zone");
+      const bank = document.getElementById("builder-word-bank");
+
+      dz.innerHTML = "";
+      if (builderSelected.length === 0) {
+        const ph = document.createElement("span");
+        ph.className = "drop-placeholder";
+        ph.textContent = "Click words below in order to reconstruct the sentence...";
+        dz.appendChild(ph);
+      } else {
+        builderSelected.forEach(uid => {
+          const tok = builderTokens.find(t => t.uid === uid);
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "word-chip selected";
+          chip.textContent = tok.text;
+          chip.addEventListener("click", () => {
+            builderSelected = builderSelected.filter(id => id !== uid);
+            dz.className = "drop-zone";
+            document.getElementById("builder-feedback").className = "feedback";
+            renderBuilderBoards();
+          });
+          dz.appendChild(chip);
+        });
+      }
+
+      bank.innerHTML = "";
+      builderTokens.forEach(tok => {
+        const used = builderSelected.includes(tok.uid);
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "word-chip" + (used ? " used" : "");
+        chip.textContent = tok.text;
+        chip.disabled = used;
+        chip.addEventListener("click", () => {
+          builderSelected.push(tok.uid);
+          dz.className = "drop-zone";
+          document.getElementById("builder-feedback").className = "feedback";
+          renderBuilderBoards();
+        });
+        bank.appendChild(chip);
+      });
+    }
+
+    document.getElementById("builder-speak-btn").addEventListener("click", () => {
+      speakText(STEPS[builderIdx].sentence);
+    });
+
+    document.getElementById("builder-clear-btn").addEventListener("click", () => {
+      builderSelected = [];
+      document.getElementById("builder-drop-zone").className = "drop-zone";
+      document.getElementById("builder-feedback").className = "feedback";
+      renderBuilderBoards();
+    });
+
+    document.getElementById("builder-check-btn").addEventListener("click", () => {
+      const step = STEPS[builderIdx];
+      const attempt = builderSelected
+        .map(uid => builderTokens.find(t => t.uid === uid).text)
+        .join(" ");
+
+      const dz = document.getElementById("builder-drop-zone");
+      const fb = document.getElementById("builder-feedback");
+
+      if (!attempt) {
+        fb.className = "feedback info show";
+        fb.textContent = "Click words from the bank first.";
+        return;
+      }
+
+      const isRight = attempt === step.sentence;
+      recordResult(step.id, isRight);
+
+      if (isRight) {
+        dz.className = "drop-zone correct";
+        fb.className = "feedback success show";
+        fb.textContent = "Exact match! Well done.";
+      } else {
+        dz.className = "drop-zone wrong";
+        fb.className = "feedback error show";
+        fb.textContent = "Not quite exact. Click any placed word to adjust the order.";
+      }
+    });
+
+    document.getElementById("builder-show-btn").addEventListener("click", () => {
+      const fb = document.getElementById("builder-feedback");
+      fb.className = "feedback info show";
+      fb.textContent = `Answer: ${STEPS[builderIdx].sentence}`;
+    });
+
+    document.getElementById("builder-prev-btn").addEventListener("click", () => {
+      builderIdx = (builderIdx - 1 + STEPS.length) % STEPS.length;
+      loadBuilder();
+    });
+
+    document.getElementById("builder-next-btn").addEventListener("click", () => {
+      builderIdx = (builderIdx + 1) % STEPS.length;
+      loadBuilder();
+    });
+
+    // =========================================================================
+    // 7. SPEED CHALLENGE
+    // =========================================================================
+    let speedLimitSec = 12;
+    let speedDeck = [];
+    let speedIdx = 0;
+    let speedScore = 0;
+    let speedTimeLeft = 0;
+    let speedTimerId = null;
+    let speedLocked = false;
+
+    function stopSpeedTimer() {
+      if (speedTimerId !== null) {
+        clearInterval(speedTimerId);
+        speedTimerId = null;
+      }
+    }
+
+    document.querySelectorAll("[data-speed-sec]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-speed-sec]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        speedLimitSec = Number(btn.dataset.speedSec);
+      });
+    });
+
+    document.getElementById("speed-start-btn").addEventListener("click", () => {
+      speedDeck = shuffleArray(STEPS);
+      speedIdx = 0;
+      speedScore = 0;
+      document.getElementById("speed-setup").style.display = "none";
+      document.getElementById("speed-play").style.display = "block";
+      loadSpeedQuestion();
+    });
+
+    document.getElementById("speed-quit-btn").addEventListener("click", () => {
+      stopSpeedTimer();
+      document.getElementById("speed-play").style.display = "none";
+      document.getElementById("speed-setup").style.display = "block";
+      document.getElementById("speed-badge").textContent = "Ready";
+    });
+
+    function loadSpeedQuestion() {
+      stopSpeedTimer();
+      if (speedIdx >= speedDeck.length) {
+        document.getElementById("speed-badge").textContent = `Finished: ${speedScore} / ${speedDeck.length}`;
+        const fb = document.getElementById("speed-feedback");
+        fb.className = "feedback success show";
+        fb.textContent = `Speed Challenge complete! You scored ${speedScore} out of ${speedDeck.length}.`;
+        document.getElementById("speed-options").innerHTML = "";
+        return;
+      }
+
+      speedLocked = false;
+      const step = speedDeck[speedIdx];
+      document.getElementById("speed-badge").textContent = `Running (${speedLimitSec}s)`;
+      document.getElementById("speed-q-num").textContent = `Question ${speedIdx + 1} / ${speedDeck.length}`;
+      document.getElementById("speed-score-text").textContent = `Score: ${speedScore}`;
+      document.getElementById("speed-img-slot").innerHTML = renderStepImageHTML(step);
+
+      const fb = document.getElementById("speed-feedback");
+      fb.className = "feedback";
+      fb.textContent = "";
+
+      const distractors = shuffleArray(STEPS.filter(s => s.id !== step.id)).slice(0, 3);
+      const choices = shuffleArray([step, ...distractors]);
+
+      const optEl = document.getElementById("speed-options");
+      optEl.innerHTML = "";
+      choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "speed-opt";
+        btn.dataset.id = choice.id;
+        btn.textContent = choice.sentence;
+        btn.addEventListener("click", () => resolveSpeedAnswer(choice.id === step.id, btn, step));
+        optEl.appendChild(btn);
+      });
+
+      speedTimeLeft = speedLimitSec;
+      updateSpeedTimerBar();
+      speedTimerId = setInterval(() => {
+        speedTimeLeft = Math.max(0, +(speedTimeLeft - 0.1).toFixed(1));
+        updateSpeedTimerBar();
+        if (speedTimeLeft <= 0) {
+          resolveSpeedAnswer(false, null, step, true);
+        }
+      }, 100);
+    }
+
+    function updateSpeedTimerBar() {
+      const pct = (speedTimeLeft / speedLimitSec) * 100;
+      const fill = document.getElementById("speed-timer-fill");
+      fill.style.width = pct + "%";
+      fill.classList.toggle("danger", pct < 30);
+      document.getElementById("speed-timer-text").textContent = speedTimeLeft.toFixed(1) + "s";
+    }
+
+    function resolveSpeedAnswer(isCorrect, clickedBtn, correctStep, timedOut = false) {
+      if (speedLocked) return;
+      speedLocked = true;
+      stopSpeedTimer();
+
+      const buttons = document.querySelectorAll("#speed-options .speed-opt");
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (Number(b.dataset.id) === correctStep.id) {
+          b.classList.add("correct");
+        }
+      });
+
+      if (clickedBtn && !isCorrect) {
+        clickedBtn.classList.add("wrong");
+      }
+
+      recordResult(correctStep.id, isCorrect);
+      const fb = document.getElementById("speed-feedback");
+
+      if (isCorrect) {
+        speedScore++;
+        document.getElementById("speed-score-text").textContent = `Score: ${speedScore}`;
+        fb.className = "feedback success show";
+        fb.textContent = "Correct!";
+      } else {
+        fb.className = "feedback error show";
+        fb.textContent = timedOut
+          ? `Time's up! Correct answer: "${correctStep.sentence}"`
+          : `Incorrect — added Step ${correctStep.id} to Weak Steps Review.`;
+      }
+
+      setTimeout(() => {
+        speedIdx++;
+        loadSpeedQuestion();
+      }, 1250);
+    }
+
+    // =========================================================================
+    // 8. WEAK STEPS REVIEW (AUTOMATIC REPETITION)
+    // =========================================================================
+    let weakQueueIdx = 0;
+
+    function renderWeakReview() {
+      const weakSteps = getWeakSteps();
+      const container = document.getElementById("weak-content");
+      document.getElementById("weak-badge").textContent = `${weakSteps.length} Weak Step${weakSteps.length === 1 ? "" : "s"}`;
+
+      if (weakSteps.length === 0) {
+        container.innerHTML = `
+          <div class="weak-empty">
+            <h3>No Weak Steps Right Now</h3>
+            <p>
+              Whenever you miss a step in Picture Recall, Sequence Ordering, Missing Words,
+              Image Matching, Sentence Builder, or Speed Challenge, it automatically appears here for focused repetition.
+            </p>
+            <button type="button" class="btn btn-primary" id="weak-go-recall">Practice Picture Recall</button>
+          </div>
+        `;
+        document.getElementById("weak-go-recall").addEventListener("click", () => {
+          document.querySelector('.nav-btn[data-tab="recall"]').click();
+        });
+        return;
+      }
+
+      if (weakQueueIdx >= weakSteps.length) weakQueueIdx = 0;
+      const current = weakSteps[weakQueueIdx];
+      const st = progress.steps[current.id];
+
+      container.innerHTML = `
+        <div class="recall-card">
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <span class="step-pill">Step ${current.id}</span>
+            <span class="weak-tag" style="padding:4px 10px; margin:0;">Mistakes: ${st.mistakes} · Remaining Drill Hits: ${st.weakScore}</span>
+          </div>
+          ${renderStepImageHTML(current)}
+          <p class="recall-prompt">Recall the exact expression for this weak step. Answer correctly to lower its review counter.</p>
+          <div class="controls" style="margin-top:6px;">
+            <button type="button" class="btn btn-primary" id="weak-show-btn">Show Answer</button>
+          </div>
+          <div class="recall-answer-box" id="weak-answer-box">
+            <div class="recall-answer-text">${escapeHtml(current.sentence)}</div>
+            <button type="button" class="btn btn-audio" id="weak-speak-btn">▶ Listen</button>
+          </div>
+          <div class="controls">
+            <button type="button" class="btn btn-success" id="weak-got-it">✓ Got It Right</button>
+            <button type="button" class="btn btn-danger" id="weak-still-hard">✕ Still Hard (Repeat)</button>
+          </div>
+        </div>
+
+        <h3 style="margin-top:26px; font-size:1rem; color:var(--navy);">All Steps Currently in Review Queue (${weakSteps.length})</h3>
+        <div class="weak-list" id="weak-list"></div>
+      `;
+
+      document.getElementById("weak-show-btn").addEventListener("click", () => {
+        document.getElementById("weak-answer-box").classList.add("visible");
+      });
+      document.getElementById("weak-speak-btn").addEventListener("click", () => {
+        speakText(current.sentence);
+      });
+      document.getElementById("weak-got-it").addEventListener("click", () => {
+        recordResult(current.id, true);
+        weakQueueIdx = (weakQueueIdx + 1) % Math.max(getWeakSteps().length, 1);
+        renderWeakReview();
+      });
+      document.getElementById("weak-still-hard").addEventListener("click", () => {
+        recordResult(current.id, false);
+        weakQueueIdx = (weakQueueIdx + 1) % Math.max(getWeakSteps().length, 1);
+        renderWeakReview();
+      });
+
+      const listEl = document.getElementById("weak-list");
+      weakSteps.forEach((step, idx) => {
+        const info = progress.steps[step.id];
+        const div = document.createElement("div");
+        div.className = "weak-item";
+        div.style.cursor = "pointer";
+        div.title = "Click to drill this step now";
+        div.innerHTML = `
+          ${renderStepImageHTML(step)}
+          <div class="weak-item-info">
+            <span class="weak-tag">Step ${step.id} · ${info.mistakes} mistake${info.mistakes === 1 ? "" : "s"}</span>
+            <div>${escapeHtml(step.sentence)}</div>
+          </div>
+        `;
+        div.addEventListener("click", () => {
+          weakQueueIdx = idx;
+          renderWeakReview();
+        });
+        listEl.appendChild(div);
+      });
+    }
+
+    // =========================================================================
+    // INITIALIZE ALL GAMES
+    // =========================================================================
+    updateGlobalStatsUI();
+    renderLearnGrid();
+    renderRecallCard();
+    initSequence(true);
+    renderMissingWords();
+    initMatching();
+    loadBuilder();
+    renderWeakReview();
+  </script>
+</body>
+</html>
